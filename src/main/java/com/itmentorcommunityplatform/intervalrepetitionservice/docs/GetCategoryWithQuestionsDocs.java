@@ -26,10 +26,14 @@ import java.lang.annotation.Target;
 
                 - the category ID and name;
                 - the specialization it belongs to;
-                - the number of new questions;
-                - the number of questions ready for repetition;
+                - the number of new questions (never repeated before);
+                - the number of questions ready for repetition (due for repetition right now);
+                - the number of learned questions (repetition interval is longer than 21 days);
                 - the total number of questions;
                 - the list of questions belonging to the category.
+
+                The counters are not mutually exclusive: a learned question can also be ready for repetition
+                when its next repetition is due.
 
                 The user is identified by the `X-Telegram-User-Id` request header.
 
@@ -44,6 +48,7 @@ import java.lang.annotation.Target;
                   "specialization": "Java",
                   "new_questions": 15,
                   "questions_ready_to_repeat": 5,
+                  "learned_questions": 10,
                   "all_questions": 30,
                   "questions": [
                     {
@@ -79,6 +84,7 @@ import java.lang.annotation.Target;
                                           "specialization": "Java",
                                           "new_questions": 15,
                                           "questions_ready_to_repeat": 5,
+                                          "learned_questions": 10,
                                           "all_questions": 30,
                                           "questions": [
                                             {
