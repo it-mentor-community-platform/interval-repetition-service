@@ -50,7 +50,7 @@ public class ReviewAttemptService {
      * repetition counter is reset to zero.</p>
      *
      * <p>The ease factor is recalculated according to the SM-2 algorithm,
-     * and the next repetition interval is calculated using the previous
+     * and the next repetition interval is calculated using the new
      * ease factor.</p>
      *
      * @param oldSchedule previous schedule of the question
@@ -62,7 +62,7 @@ public class ReviewAttemptService {
 
         int successfulRepetitions = quality >= 3 ? oldSchedule.getSuccessfulRepetitions() + 1 : 0;
         double easeFactor = calculateEasyFactor(oldSchedule.getEaseFactor(), quality);
-        int interval = calculateInterval(successfulRepetitions, oldSchedule.getEaseFactor());
+        int interval = calculateInterval(successfulRepetitions, easeFactor);
         long nextReviewAt = Instant.now()
                 .plus(Duration.ofDays(interval))
                 .plusSeconds(ThreadLocalRandom.current().nextLong(3600))
@@ -126,8 +126,7 @@ public class ReviewAttemptService {
      * interval is multiplied by the current ease factor and rounded
      * to the nearest whole number.</p>
      *
-     * <p>The ease factor passed to this method is the ease factor from
-     * the previous schedule state.</p>
+     * <p>The ease factor passed to this method is the new ease factor.</p>
      *
      * @param repetitionsCount number of successful repetitions
      * @param ef ease factor used to calculate the interval
