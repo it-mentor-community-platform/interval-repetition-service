@@ -105,9 +105,11 @@ public class ReviewAttemptService {
 
         for(Estimation estimation : Estimation.values()){
 
-            Double newEf = calculateEasyFactor(nextQuestion.ef(), estimation.getQuality());
+            int repetitions = estimation.getQuality() >= 3 ? nextQuestion.successfulRepetitions() + 1 : 0;
 
-            Integer newInterval = calculateInterval(nextQuestion.interval(), nextQuestion.successfulRepetitions(), newEf);
+            double newEf = calculateEasyFactor(nextQuestion.ef(), estimation.getQuality());
+
+            Integer newInterval = calculateInterval(nextQuestion.interval(), repetitions, newEf);
 
             intervalsPrediction.put(estimation, newInterval);
 
