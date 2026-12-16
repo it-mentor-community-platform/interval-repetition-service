@@ -20,6 +20,9 @@ public interface QuestionRepository extends CrudRepository<Question, Long> {
                         q.category_id,
                         q.title,
                         q.answer,
+                        COALESCE(uqs.ease_factor, 2.5)        	AS ef,
+                	    COALESCE(uqs.successful_repetitions, 0)   AS successful_repetitions,
+                	    COALESCE(uqs.interval, 0)             	AS interval,
                         COUNT(*) OVER () - 1 AS questions_left
                 FROM questions q
                 JOIN user_category_selections ucs
@@ -42,6 +45,9 @@ public interface QuestionRepository extends CrudRepository<Question, Long> {
                         q.category_id,
                         q.title,
                         q.answer,
+                        COALESCE(uqs.ease_factor, 2.5)        	AS ef,
+                        COALESCE(uqs.successful_repetitions, 0) AS successful_repetitions,
+                        COALESCE(uqs.interval, 0)             	AS interval,
                         COUNT(*) OVER () - 1 AS questions_left
                 FROM questions q
                 LEFT JOIN user_question_schedules uqs

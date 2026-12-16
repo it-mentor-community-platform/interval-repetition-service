@@ -1,8 +1,13 @@
 package com.itmentorcommunityplatform.intervalrepetitionservice.service;
 
+import com.itmentorcommunityplatform.intervalrepetitionservice.dto.NextQuestionResponseDto;
 import com.itmentorcommunityplatform.intervalrepetitionservice.dto.ReviewAttemptDto;
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.ReviewAttempt;
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.UserQuestionSchedule;
+import com.itmentorcommunityplatform.intervalrepetitionservice.exception.ResourceNotFoundException;
+import com.itmentorcommunityplatform.intervalrepetitionservice.projection.Estimation;
+import com.itmentorcommunityplatform.intervalrepetitionservice.projection.NextQuestion;
+import com.itmentorcommunityplatform.intervalrepetitionservice.repository.QuestionRepository;
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.ReviewAttemptRepository;
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.UserQuestionScheduleRepository;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -21,12 +28,12 @@ public class ReviewAttemptService {
     private final ReviewAttemptRepository reviewAttemptRepository;
     private final UserQuestionScheduleRepository userQuestionScheduleRepository;
 
-    private final QuestionService questionService;
+    private final QuestionRepository questionRepository;
 
     @Transactional
     public void saveReviewAttempt(ReviewAttemptDto reviewAttempt, Long userId) {
 
-        questionService.checkIfExists(reviewAttempt.questionId());
+        questionRepository.findById(reviewAttempt.questionId()).orElseThrow(() -> new ResourceNotFoundException("Question with id " + reviewAttempt.questionId() + " not found!"));
 
         Optional<UserQuestionSchedule> scheduleOptional = userQuestionScheduleRepository.findUserQuestionScheduleByUserIdAndQuestionId(userId, reviewAttempt.questionId());
 
@@ -62,7 +69,7 @@ public class ReviewAttemptService {
 
         int successfulRepetitions = quality >= 3 ? oldSchedule.getSuccessfulRepetitions() + 1 : 0;
         double easeFactor = calculateEasyFactor(oldSchedule.getEaseFactor(), quality);
-        int interval = calculateInterval(successfulRepetitions, easeFactor);
+        int interval = calculateInterval(oldSchedule.getInterval(),successfulRepetitions, easeFactor);
         long nextReviewAt = Instant.now()
                 .plus(Duration.ofDays(interval))
                 .plusSeconds(ThreadLocalRandom.current().nextLong(3600))
@@ -90,6 +97,23 @@ public class ReviewAttemptService {
                 .newEaseFactor(newSchedule.getEaseFactor())
                 .answeredAt(newSchedule.getLastReviewAt())
                 .build();
+    }
+
+
+    public Map<Estimation, Integer> getIntervalsPrediction(NextQuestion nextQuestion){
+        Map<Estimation, Integer> intervalsPrediction = new HashMap<>();
+
+        for(Estimation estimation : Estimation.values()){
+
+            Double newEf = calculateEasyFactor(nextQuestion.ef(), estimation.getQuality());
+
+            Integer newInterval = calculateInterval(nextQuestion.interval(), nextQuestion.successfulRepetitions(), newEf);
+
+            intervalsPrediction.put(estimation, newInterval);
+
+        }
+
+        return intervalsPrediction;
     }
 
     /**
@@ -132,11 +156,11 @@ public class ReviewAttemptService {
      * @param ef ease factor used to calculate the interval
      * @return repetition interval in days
      */
-    private int calculateInterval(int repetitionsCount, double ef) {
+    private int calculateInterval(int interval,int repetitionsCount, double ef) {
         return switch (repetitionsCount) {
             case 0, 1 -> 1;
             case 2 -> 6;
-            default -> (int) Math.round(calculateInterval(repetitionsCount - 1, ef) * ef);
+            default -> (int) Math.round(interval * ef);
         };
     }
 
