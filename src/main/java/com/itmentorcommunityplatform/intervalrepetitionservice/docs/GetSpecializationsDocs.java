@@ -21,45 +21,51 @@ import java.lang.annotation.Target;
         description = """
                 Returns all available specializations with their categories for the current user.
 
-                            Each category contains information about:
-                            
-                            - whether the category is selected by the user;
-                            - the number of new questions;
-                            - the number of questions ready for repetition;
-                            - the total number of questions.
-                            
-                            The user is identified by the `X-Telegram-User-Id` request header.
-                            
-                            ### Example response
-                            
-                            ```json
-                            [
-                              {
-                                "id": 1,
-                                "name": "Java",
-                                "categories": [
-                                  {
-                                    "id": 10,
-                                    "name": "Java Core",
-                                    "selected": true,
-                                    "new_questions": 15,
-                                    "questions_ready_to_repeat": 5,
-                                    "all_questions": 30
-                                  },
-                                  {
-                                    "id": 11,
-                                    "name": "Collections",
-                                    "selected": false,
-                                    "new_questions": 8,
-                                    "questions_ready_to_repeat": 10,
-                                    "all_questions": 25
-                                  }
-                                ]
-                              }
-                            ]
-                            ```
-                            """
+                Each category contains information about:
 
+                - the category ID and name;
+                - whether the category is selected by the user;
+                - the number of new questions (never repeated before);
+                - the number of questions ready for repetition (due for repetition right now);
+                - the number of learned questions (repetition interval is longer than 21 days);
+                - the total number of questions.
+
+                The counters are not mutually exclusive: a learned question can also be ready for repetition
+                when its next repetition is due.
+
+                The user is identified by the `X-Telegram-User-Id` request header.
+
+                ### Example response
+
+                ```json
+                [
+                  {
+                    "id": 1,
+                    "name": "Java",
+                    "categories": [
+                      {
+                        "id": 10,
+                        "name": "Java Core",
+                        "selected": true,
+                        "new_questions": 15,
+                        "questions_ready_to_repeat": 5,
+                        "learned_questions": 10,
+                        "all_questions": 30
+                      },
+                      {
+                        "id": 11,
+                        "name": "Collections",
+                        "selected": false,
+                        "new_questions": 8,
+                        "questions_ready_to_repeat": 10,
+                        "learned_questions": 12,
+                        "all_questions": 25
+                      }
+                    ]
+                  }
+                ]
+                ```
+                """
 )
 @ApiResponses({
         @ApiResponse(
@@ -74,20 +80,21 @@ import java.lang.annotation.Target;
                                 name = "Specializations response example",
                                 value = """
                                         [
-                                            {
-                                                "id": 1,
-                                                "name": "Java",
-                                                "categories": [
-                                                    {
-                                                        "id": 10,
-                                                        "name": "Java Core",
-                                                        "selected": true,
-                                                        "new_questions": 15,
-                                                        "questions_ready_to_repeat": 5,
-                                                        "all_questions": 30
-                                                    }
-                                                ]
-                                            }
+                                          {
+                                            "id": 1,
+                                            "name": "Java",
+                                            "categories": [
+                                              {
+                                                "id": 10,
+                                                "name": "Java Core",
+                                                "selected": true,
+                                                "new_questions": 15,
+                                                "questions_ready_to_repeat": 5,
+                                                "learned_questions": 10,
+                                                "all_questions": 30
+                                              }
+                                            ]
+                                          }
                                         ]
                                         """
                         )
@@ -103,7 +110,7 @@ import java.lang.annotation.Target;
                                 name = "Missing user ID header",
                                 value = """
                                         {
-                                        "message": "User ID header is required"
+                                          "message": "User ID header is required"
                                         }
                                         """
                         )

@@ -13,6 +13,8 @@ public record CategoryWithStatistics(
 
         Integer questionsReadyToRepeat,
 
+        Integer learnedQuestions,
+
         Integer allQuestions
 
 ) {

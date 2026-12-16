@@ -21,6 +21,7 @@ public interface CategoryRepository extends ListCrudRepository<Category, Long> {
                     ucs.category_id IS NOT NULL AS selected,
                     count(q.id) AS all_questions,
                     count(q.id) FILTER (WHERE uqs.question_id IS NULL) AS new_questions,
+                    count(q.id) FILTER (WHERE uqs.interval >= 21) AS learned_questions,
                     count(q.id) FILTER (WHERE uqs.next_review_at <= EXTRACT(EPOCH FROM now())) AS questions_ready_to_repeat
                 FROM categories c
                 LEFT JOIN user_category_selections ucs
@@ -47,6 +48,7 @@ public interface CategoryRepository extends ListCrudRepository<Category, Long> {
                     ucs.category_id IS NOT NULL AS selected,
                     count(q.id) AS all_questions,
                     count(q.id) FILTER (WHERE uqs.question_id IS NULL) AS new_questions,
+                    count(q.id) FILTER (WHERE uqs.interval >= 21) AS learned_questions,
                     count(q.id) FILTER (WHERE uqs.next_review_at <= EXTRACT(EPOCH FROM now())) AS questions_ready_to_repeat
                 FROM categories c
                 LEFT JOIN user_category_selections ucs
@@ -73,6 +75,7 @@ public interface CategoryRepository extends ListCrudRepository<Category, Long> {
                     ucs.category_id IS NOT NULL AS selected,
                     count(q.id) AS all_questions,
                     count(q.id) FILTER (WHERE uqs.question_id IS NULL) AS new_questions,
+                    count(q.id) FILTER (WHERE uqs.interval >= 21) AS learned_questions,
                     count(q.id) FILTER (WHERE uqs.next_review_at <= EXTRACT(EPOCH FROM now())) AS questions_ready_to_repeat
                 FROM categories c
                 LEFT JOIN user_category_selections ucs

@@ -18,6 +18,9 @@ public record CategoryWithQuestionsResponseDto (
         @JsonProperty("questions_ready_to_repeat")
         Integer questionsReadyToRepeat,
 
+        @JsonProperty("learned_questions")
+        Integer learnedQuestions,
+
         @JsonProperty("all_questions")
         Integer allQuestions,
 
