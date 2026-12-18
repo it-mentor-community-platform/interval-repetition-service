@@ -51,10 +51,10 @@ import java.lang.annotation.Target;
                                           "title": "Как устроен HashMap в Java?",
                                           "answer": "Бакеты...",
                                           "intervals": {
-                                            "AGAIN": 1,
-                                            "HARD": 3,
-                                            "GOOD": 7,
-                                            "EASY": 14
+                                            "DONT_REMEMBER": 1,
+                                            "FRAGMENTARY": 5,
+                                            "WITH_GAPS": 10,
+                                            "EXCELLENT": 15
                                           },
                                           "questions_left": 32
                                         }
