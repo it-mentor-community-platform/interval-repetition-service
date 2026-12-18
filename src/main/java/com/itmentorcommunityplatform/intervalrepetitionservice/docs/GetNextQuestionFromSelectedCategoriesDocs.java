@@ -22,6 +22,14 @@ import java.lang.annotation.Target;
         description = """
                 Returns the next available question from the categories selected by the current user.
 
+                The response contains:
+
+                - the question ID and the ID of its category;
+                - the question title and answer;
+                - the `intervals` map: for each possible estimation, the repetition interval (in days)
+                  that will be assigned to the question if the user selects this estimation;
+                - the number of questions left (`questions_left`).
+
                 The user is identified by the `X-Telegram-User-Id` request header.
 
                 If there are no new or ready-to-repeat questions,
@@ -43,6 +51,12 @@ import java.lang.annotation.Target;
                                           "categoryId": 2,
                                           "title": "Как устроен HashMap в Java?",
                                           "answer": "Бакеты...",
+                                          "intervals": {
+                                            "DONT_REMEMBER": 1,
+                                            "FRAGMENTARY": 5,
+                                            "WITH_GAPS": 10,
+                                            "EXCELLENT": 15
+                                          },
                                           "questions_left": 32
                                         }
                                         """

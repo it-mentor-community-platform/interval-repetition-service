@@ -6,10 +6,9 @@ import com.itmentorcommunityplatform.intervalrepetitionservice.dto.QuestionReque
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.Category;
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.Question;
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.Specialization;
-import com.itmentorcommunityplatform.intervalrepetitionservice.exception.ResourceNotFoundException;
 import com.itmentorcommunityplatform.intervalrepetitionservice.mapper.NextQuestionMapper;
 import com.itmentorcommunityplatform.intervalrepetitionservice.mapper.QuestionInternalResponseMapper;
-import com.itmentorcommunityplatform.intervalrepetitionservice.projection.NextQuestion;
+import com.itmentorcommunityplatform.intervalrepetitionservice.projection.Estimation;
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.CategoryRepository;
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.QuestionRepository;
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.SpecializationRepository;
@@ -17,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
 import java.util.Optional;
 
 
@@ -25,6 +25,7 @@ import java.util.Optional;
 public class QuestionService {
 
     private final CategoryService categoryService;
+    private final ReviewAttemptService reviewAttemptService;
 
     private final SpecializationRepository specializationRepository;
     private final CategoryRepository categoryRepository;
@@ -70,11 +71,12 @@ public class QuestionService {
 
     public Optional<NextQuestionResponseDto> getNextQuestionFromSelectedCategories(Long userId) {
 
-        Optional<NextQuestion> optionalNextQuestion =
-                questionRepository.getNextQuestionForRepetitionBySelectedCategories(userId);
-
-        return optionalNextQuestion
-                .map(nextQuestionMapper::toResponse);
+        return questionRepository
+                .getNextQuestionForRepetitionBySelectedCategories(userId)
+                .map(question ->{
+                    Map<Estimation, Integer> intervalsPrediction = reviewAttemptService.getIntervalsPrediction(question);
+                    return nextQuestionMapper.toResponse(question, intervalsPrediction);
+                });
 
     }
 
@@ -82,17 +84,12 @@ public class QuestionService {
 
         categoryService.checkIfCategoryExists(categoryId);
 
-        Optional<NextQuestion> optionalNextQuestion =
-                questionRepository.getNextQuestionForRepetitionByCategoryId(userId, categoryId);
-
-        return optionalNextQuestion
-                .map(nextQuestionMapper::toResponse);
-
+        return questionRepository
+                        .getNextQuestionForRepetitionByCategoryId(userId, categoryId)
+                        .map(question ->{
+                                Map<Estimation, Integer> intervalsPrediction = reviewAttemptService.getIntervalsPrediction(question);
+                            return nextQuestionMapper.toResponse(question, intervalsPrediction);
+                        });
     }
-
-    public void checkIfExists(Long questionId){
-        questionRepository.findById(questionId).orElseThrow(() -> new ResourceNotFoundException("Question with id " + questionId + " not found!"));
-    }
-
 
 }

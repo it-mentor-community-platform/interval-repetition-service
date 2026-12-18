@@ -10,6 +10,12 @@ public record NextQuestion(
 
         String answer,
 
+        Double ef,
+
+        Integer successfulRepetitions,
+
+        Integer interval,
+
         Integer questionsLeft
 
 ) {
