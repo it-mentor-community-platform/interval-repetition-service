@@ -94,9 +94,4 @@ public class QuestionService {
                         });
     }
 
-    public void checkIfExists(Long questionId){
-        questionRepository.findById(questionId).orElseThrow(() -> new ResourceNotFoundException("Question with id " + questionId + " not found!"));
-    }
-
-
 }
