@@ -2,7 +2,7 @@ package com.itmentorcommunityplatform.intervalrepetitionservice.projection;
 
 public enum Estimation {
 
-    DONT_REMEMBER(1),
+    DONT_REMEMBER(0),
     FRAGMENTARY(2),
     WITH_GAPS(3),
     EXCELLENT(5);
