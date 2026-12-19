@@ -47,7 +47,7 @@ public class QuestionService {
                 .findByNameAndSpecializationId(question.category(),
                         spec.getId())
                 .orElseGet(() -> categoryRepository.save(
-                        new Category(spec.getId(), question.category()))
+                        new Category(spec.getId(), question.category(), question.categoryInterviewPrepWebsiteUrl()))
                 );
 
         Question finalQ = questionRepository
@@ -60,7 +60,8 @@ public class QuestionService {
                         category.getId(),
                         question.title(),
                         question.answer(),
-                        true
+                        true,
+                        question.questionInterviewPrepWebsiteUrl()
                 ));
 
         questionRepository.save(finalQ);
