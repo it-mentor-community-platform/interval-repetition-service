@@ -23,8 +23,11 @@ public class Category {
 
     private String name;
 
-    public Category(Long specializationId, String name) {
+    private String interviewPrepWebsiteUrl;
+
+    public Category(Long specializationId, String name, String interviewPrepWebsiteUrl ) {
         this.specializationId = specializationId;
         this.name = name;
+        this.interviewPrepWebsiteUrl = interviewPrepWebsiteUrl;
     }
 }

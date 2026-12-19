@@ -12,6 +12,9 @@ public record CategoryWithQuestionsResponseDto (
 
         String specialization,
 
+        @JsonProperty("interview_prep_website_url")
+        String interviewPrepWebsiteUrl,
+
         @JsonProperty("new_questions")
         Integer newQuestions,
 

@@ -1,6 +1,7 @@
 package com.itmentorcommunityplatform.intervalrepetitionservice.docs;
 
 
+import com.itmentorcommunityplatform.intervalrepetitionservice.dto.QuestionInsertInternalResponseDto;
 import com.itmentorcommunityplatform.intervalrepetitionservice.dto.QuestionRequestDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -20,24 +21,14 @@ import java.lang.annotation.Target;
 @Operation(
         summary = "Insert or update question (internal)",
         description = """
-                Create or update a question from external sources (Google Spreadsheet).
-                
-                If a question with the same `title` already exists, its data will be updated.
-                Otherwise, a new question will be created.
-                
-                Specialization and category will be created automatically if they do not exist.
-                
-                ### Example request body
-                ```json
-                {
-                  "specialization": "Java",
-                  "category": "Java Core",
-                  "title": "Какие типы ссылок существуют в Java?",
-                  "answer": "Сильная ссылка, мягкая ссылка, слабая ссылка..."
-                }
-                ```
-                """
-        ,
+                Внутренний эндпоинт для импорта вопросов из Google Spreadsheet.
+
+                Вопрос идентифицируется по `title`. Если вопроса с таким `title` нет в БД,
+                он добавляется (INSERT), иначе данные обновляются (UPDATE).
+
+                Специализация и категория создаются автоматически вместе с вопросом,
+                если ещё не существуют.
+                """,
         requestBody = @RequestBody(
                 required = true,
                 content = @Content(
@@ -49,8 +40,10 @@ import java.lang.annotation.Target;
                                         {
                                           "specialization": "Java",
                                           "category": "Java Core",
+                                          "category_interview_prep_website_url": "https://zhukovsd.github.io/java-backend-interview-prep/tech-questions/fundamentals/java-core/",
                                           "title": "Какие типы ссылок существуют в Java?",
-                                          "answer": "Сильная ссылка, мягкая ссылка, слабая ссылка..."
+                                          "answer": "Сильная ссылка...",
+                                          "question_interview_prep_website_url": "https://zhukovsd.github.io/java-backend-interview-prep/tech-questions/fundamentals/java-core/#3-какие-типы-ссылок-существуют-в-java"
                                         }
                                         """
                         )
@@ -60,14 +53,44 @@ import java.lang.annotation.Target;
 @ApiResponses({
         @ApiResponse(
                 responseCode = "200",
-                description = "Question processed successfully"
+                description = "Question processed successfully",
+                content = @Content(
+                        mediaType = "application/json",
+                        schema = @Schema(implementation = QuestionInsertInternalResponseDto.class),
+                        examples = @ExampleObject(
+                                name = "Success response",
+                                value = """
+                                        {
+                                          "question": {
+                                            "id": 1,
+                                            "categoryId": 1,
+                                            "title": "Какие типы ссылок существуют в Java?",
+                                            "answer": "Сильная ссылка...",
+                                            "interview_prep_website_url": "https://zhukovsd.github.io/java-backend-interview-prep/tech-questions/fundamentals/java-core/#3-какие-типы-ссылок-существуют-в-java",
+                                            "enabled": true
+                                          },
+                                          "category": {
+                                            "id": 1,
+                                            "specializationId": 1,
+                                            "name": "Java Core",
+                                            "interview_prep_website_url": "https://zhukovsd.github.io/java-backend-interview-prep/tech-questions/fundamentals/java-core/"
+                                          },
+                                          "specialization": {
+                                            "id": 1,
+                                            "name": "Java"
+                                          }
+                                        }
+                                        """
+                        )
+                )
         ),
         @ApiResponse(
                 responseCode = "400",
-                description = "Invalid request",
+                description = "Validation error",
                 content = @Content(
-                        schema = @Schema(
-                                example = "{\"message\":\"Title must not be blank\"}"
+                        mediaType = "application/json",
+                        examples = @ExampleObject(
+                                value = "{\"message\":\"Title must not be blank\"}"
                         )
                 )
         ),

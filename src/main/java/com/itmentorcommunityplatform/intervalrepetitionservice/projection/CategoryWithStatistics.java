@@ -7,6 +7,8 @@ public record CategoryWithStatistics(
 
         String specializationName,
 
+        String interviewPrepWebsiteUrl,
+
         Boolean selected,
 
         Integer newQuestions,
