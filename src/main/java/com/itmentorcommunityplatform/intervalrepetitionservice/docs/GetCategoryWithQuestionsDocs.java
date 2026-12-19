@@ -26,6 +26,8 @@ import java.lang.annotation.Target;
 
                 - the category ID and name;
                 - the specialization it belongs to;
+                - the URL of the interview preparation website for the specialization
+                  (`null` if it is not set);
                 - the number of new questions (never repeated before);
                 - the number of questions ready for repetition (due for repetition right now);
                 - the number of learned questions (repetition interval is longer than 21 days);
@@ -44,12 +46,13 @@ import java.lang.annotation.Target;
                 ```json
                 {
                   "id": 4,
-                  "name": "Java Core",
-                  "specialization": "Java",
-                  "new_questions": 15,
-                  "questions_ready_to_repeat": 5,
-                  "learned_questions": 10,
-                  "all_questions": 30,
+                  "name": "Python Core",
+                  "specialization": "Python Backend",
+                  "interview_prep_website_url": "https://example.com/python-interview",
+                  "new_questions": 57,
+                  "questions_ready_to_repeat": 0,
+                  "learned_questions": 0,
+                  "all_questions": 57,
                   "questions": [
                     {
                       "id": 101,
@@ -80,12 +83,13 @@ import java.lang.annotation.Target;
                                 value = """
                                         {
                                           "id": 4,
-                                          "name": "Java Core",
-                                          "specialization": "Java",
-                                          "new_questions": 15,
-                                          "questions_ready_to_repeat": 5,
-                                          "learned_questions": 10,
-                                          "all_questions": 30,
+                                          "name": "Python Core",
+                                          "specialization": "Python Backend",
+                                          "interview_prep_website_url": "https://example.com/python-interview",
+                                          "new_questions": 57,
+                                          "questions_ready_to_repeat": 0,
+                                          "learned_questions": 0,
+                                          "all_questions": 57,
                                           "questions": [
                                             {
                                               "id": 101,
