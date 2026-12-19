@@ -1,5 +1,7 @@
 package com.itmentorcommunityplatform.intervalrepetitionservice.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public record QuestionInsertInternalResponseDto(
         Question question,
         Category category,
@@ -11,6 +13,8 @@ public record QuestionInsertInternalResponseDto(
             Long categoryId,
             String title,
             String answer,
+            @JsonProperty("interview_prep_website_url")
+            String interviewPrepWebsiteUrl,
             boolean enabled
     ) {
     }
@@ -18,7 +22,9 @@ public record QuestionInsertInternalResponseDto(
     public record Category(
             Long id,
             Long specializationId,
-            String name
+            String name,
+            @JsonProperty("interview_prep_website_url")
+            String interviewPrepWebsiteUrl
     ) {
     }
 

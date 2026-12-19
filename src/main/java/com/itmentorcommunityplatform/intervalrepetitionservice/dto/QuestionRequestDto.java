@@ -10,10 +10,14 @@ public record QuestionRequestDto(
         @NotBlank(message = "Category must not be blank")
         String category,
 
+        String categoryInterviewPrepWebsiteUrl,
+
         @NotBlank(message = "Title must not be blank")
         String title,
 
         @NotBlank(message = "Answer must not be blank")
-        String answer
+        String answer,
+
+        String questionInterviewPrepWebsiteUrl
 ) {
 }

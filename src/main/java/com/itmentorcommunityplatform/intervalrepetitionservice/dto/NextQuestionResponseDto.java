@@ -16,6 +16,9 @@ public record NextQuestionResponseDto(
 
         String answer,
 
+        @JsonProperty("interview_prep_website_url")
+        String interviewPrepWebsiteUrl,
+
         Map<Estimation, Integer> intervals,
 
         @JsonProperty("questions_left")
