@@ -45,6 +45,7 @@ public interface CategoryRepository extends ListCrudRepository<Category, Long> {
                     c.id AS id,
                     c.name AS name,
                     s.name AS specialization_name,
+                    c.interview_prep_website_url as interview_prep_website_url,
                     ucs.category_id IS NOT NULL AS selected,
                     count(q.id) AS all_questions,
                     count(q.id) FILTER (WHERE uqs.question_id IS NULL) AS new_questions,
