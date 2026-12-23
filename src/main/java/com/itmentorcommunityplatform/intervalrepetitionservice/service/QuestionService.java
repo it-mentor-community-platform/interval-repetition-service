@@ -43,12 +43,11 @@ public class QuestionService {
                         new Specialization(question.specialization()))
                 );
 
-        Category category = categoryRepository
-                .findByNameAndSpecializationId(question.category(),
-                        spec.getId())
-                .orElseGet(() -> categoryRepository.save(
-                        new Category(spec.getId(), question.category(), question.categoryInterviewPrepWebsiteUrl()))
-                );
+        Category importedCategory = new Category(spec.getId(),
+                                                question.category(),
+                                                question.categoryInterviewPrepWebsiteUrl());
+
+        Category category = categoryRepository.upsertImportedCategory(importedCategory);
 
         Question importedQuestion = new Question(category.getId(),
                                                 question.title(),
