@@ -14,6 +14,31 @@ public interface QuestionRepository extends CrudRepository<Question, Long> {
 
     List<Question> findAllByCategoryId(Long categoryId);
 
+    @Query("""
+                INSERT INTO question (
+                    category_id,
+                    title,
+                    answer,
+                    enebled,
+                    interview_prep_website_url
+                )
+                VALUES (
+                    :#{#question.categoryId},
+                    :#{#question.title},
+                    :#{#question.answer},
+                    :#{#question.enabled},
+                    :#{#question.interviewPrepWebsiteUrl}
+                )
+                ON CONFLICT (title)
+                DO UPDATE SET
+                    category_id = EXCLUDED.category_id,
+                    answer = EXCLUDED.answer,
+                    enebled = EXCLUDED.enebled,
+                    interview_prep_website_url = EXCLUDED.interview_prep_website_url
+                RETURNING *
+            """)
+    Question upsertImportedQuestion(Question question);
+
 
     @Query("""
                 SELECT  q.id,
@@ -64,5 +89,7 @@ public interface QuestionRepository extends CrudRepository<Question, Long> {
                 LIMIT 1;
             """)
     Optional<NextQuestion> getNextQuestionForRepetitionByCategoryId(Long userId, Long categoryId);
+
+
 
 }

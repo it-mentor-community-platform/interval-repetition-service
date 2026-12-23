@@ -50,23 +50,15 @@ public class QuestionService {
                         new Category(spec.getId(), question.category(), question.categoryInterviewPrepWebsiteUrl()))
                 );
 
-        Question finalQ = questionRepository
-                .findByTitle(question.title())
-                .map(q -> {
-                    q.setAnswer(question.answer());
-                    return q;
-                })
-                .orElseGet(() -> new Question(
-                        category.getId(),
-                        question.title(),
-                        question.answer(),
-                        true,
-                        question.questionInterviewPrepWebsiteUrl()
-                ));
+        Question importedQuestion = new Question(category.getId(),
+                                                question.title(),
+                                                question.answer(),
+                                        true,
+                                                question.questionInterviewPrepWebsiteUrl());
 
-        questionRepository.save(finalQ);
+        questionRepository.upsertImportedQuestion(importedQuestion);
 
-        return mapper.map(finalQ, category, spec);
+        return mapper.map(importedQuestion, category, spec);
     }
 
 
