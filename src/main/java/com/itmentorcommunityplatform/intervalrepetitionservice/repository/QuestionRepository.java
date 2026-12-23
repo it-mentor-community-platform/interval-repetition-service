@@ -15,11 +15,11 @@ public interface QuestionRepository extends CrudRepository<Question, Long> {
     List<Question> findAllByCategoryId(Long categoryId);
 
     @Query("""
-                INSERT INTO question (
+                INSERT INTO questions (
                     category_id,
                     title,
                     answer,
-                    enebled,
+                    enabled,
                     interview_prep_website_url
                 )
                 VALUES (
@@ -33,7 +33,7 @@ public interface QuestionRepository extends CrudRepository<Question, Long> {
                 DO UPDATE SET
                     category_id = EXCLUDED.category_id,
                     answer = EXCLUDED.answer,
-                    enebled = EXCLUDED.enebled,
+                    enabled = EXCLUDED.enabled,
                     interview_prep_website_url = EXCLUDED.interview_prep_website_url
                 RETURNING *
             """)

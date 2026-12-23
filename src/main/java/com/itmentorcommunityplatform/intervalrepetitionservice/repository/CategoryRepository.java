@@ -14,7 +14,7 @@ public interface CategoryRepository extends ListCrudRepository<Category, Long> {
     Optional<Category> findByNameAndSpecializationId(String name, Long specializationId);
 
     @Query("""
-                INSERT INTO category (
+                INSERT INTO categories (
                     specialization_id,
                     name,
                     interview_prep_website_url
@@ -24,7 +24,7 @@ public interface CategoryRepository extends ListCrudRepository<Category, Long> {
                     :#{#category.name},
                     :#{#category.interviewPrepWebsiteUrl}
                 )
-                ON CONFLICT (specialization, name)
+                ON CONFLICT (specialization_id, name)
                 DO UPDATE SET
                     interview_prep_website_url = EXCLUDED.interview_prep_website_url
                 RETURNING *
