@@ -43,30 +43,21 @@ public class QuestionService {
                         new Specialization(question.specialization()))
                 );
 
-        Category category = categoryRepository
-                .findByNameAndSpecializationId(question.category(),
-                        spec.getId())
-                .orElseGet(() -> categoryRepository.save(
-                        new Category(spec.getId(), question.category(), question.categoryInterviewPrepWebsiteUrl()))
-                );
+        Category importedCategory = new Category(spec.getId(),
+                                                question.category(),
+                                                question.categoryInterviewPrepWebsiteUrl());
 
-        Question finalQ = questionRepository
-                .findByTitle(question.title())
-                .map(q -> {
-                    q.setAnswer(question.answer());
-                    return q;
-                })
-                .orElseGet(() -> new Question(
-                        category.getId(),
-                        question.title(),
-                        question.answer(),
-                        true,
-                        question.questionInterviewPrepWebsiteUrl()
-                ));
+        Category category = categoryRepository.upsertImportedCategory(importedCategory);
 
-        questionRepository.save(finalQ);
+        Question importedQuestion = new Question(category.getId(),
+                                                question.title(),
+                                                question.answer(),
+                                        true,
+                                                question.questionInterviewPrepWebsiteUrl());
 
-        return mapper.map(finalQ, category, spec);
+        questionRepository.upsertImportedQuestion(importedQuestion);
+
+        return mapper.map(importedQuestion, category, spec);
     }
 
 
