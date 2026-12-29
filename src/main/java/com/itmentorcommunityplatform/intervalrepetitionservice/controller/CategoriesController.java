@@ -9,6 +9,7 @@ import com.itmentorcommunityplatform.intervalrepetitionservice.service.QuestionS
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -46,6 +47,18 @@ public class CategoriesController {
                                                                                      Long categoryId){
 
         return ResponseEntity.ok(categoryService.getCategoryWithQuestions(userId, categoryId));
+
+    }
+
+    @DeleteMapping("/{categoryId}/progress")
+    public ResponseEntity<Void> resetCategoryProgress(@RequestHeader("X-Telegram-User-Id") Long userId,
+                                              @PathVariable
+                                              @Positive(message = "Category ID must be positive")
+                                              Long categoryId){
+
+        categoryService.resetCategoryProgress(userId, categoryId);
+
+        return ResponseEntity.noContent().build();
 
     }
 
