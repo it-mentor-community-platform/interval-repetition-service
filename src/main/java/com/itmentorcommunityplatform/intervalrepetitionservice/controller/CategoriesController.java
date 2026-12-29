@@ -1,5 +1,6 @@
 package com.itmentorcommunityplatform.intervalrepetitionservice.controller;
 
+import com.itmentorcommunityplatform.intervalrepetitionservice.docs.DeleteCategoryProgressDocs;
 import com.itmentorcommunityplatform.intervalrepetitionservice.docs.GetCategoryWithQuestionsDocs;
 import com.itmentorcommunityplatform.intervalrepetitionservice.docs.GetNextQuestionFromCertainCategoryDocs;
 import com.itmentorcommunityplatform.intervalrepetitionservice.dto.CategoryWithQuestionsResponseDto;
@@ -51,6 +52,7 @@ public class CategoriesController {
     }
 
     @DeleteMapping("/{categoryId}/progress")
+    @DeleteCategoryProgressDocs
     public ResponseEntity<Void> resetCategoryProgress(@RequestHeader("X-Telegram-User-Id") Long userId,
                                               @PathVariable
                                               @Positive(message = "Category ID must be positive")
