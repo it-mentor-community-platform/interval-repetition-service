@@ -1,0 +1,11 @@
+### Успех - 204 No Content
+DELETE http://localhost:8088/api/interval-repetition/categories/19/progress
+X-Telegram-User-Id: 4342423432
+
+### Отсутствует заголовок с user id - 400 Bad Request
+DELETE http://localhost:8088/api/interval-repetition/categories/19/progress
+Content-Type: application/json
+
+### Категория не найдена - 404 Not Found
+DELETE http://localhost:8088/api/interval-repetition/categories/195/progress
+X-Telegram-User-Id: 4342423432
