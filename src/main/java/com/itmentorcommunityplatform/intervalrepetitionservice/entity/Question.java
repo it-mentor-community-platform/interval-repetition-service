@@ -1,5 +1,6 @@
 package com.itmentorcommunityplatform.intervalrepetitionservice.entity;
 
+import com.itmentorcommunityplatform.intervalrepetitionservice.projection.QuestionState;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

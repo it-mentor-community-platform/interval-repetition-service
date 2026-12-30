@@ -49,7 +49,7 @@ public class CategoryService {
 
         CategoryWithStatistics category = categoryRepository.findCategoryWithStatisticsById(categoryId, userId).orElseThrow(() -> new ResourceNotFoundException("Category with id " + categoryId + " not found!"));
 
-        return categoryMapper.toCategoryWithQuestionsResponse(category, questionRepository.findAllByCategoryId(categoryId));
+        return categoryMapper.toCategoryWithQuestionsResponse(category, questionRepository.findAllByCategoryIdWithStateAndInterval(categoryId, userId));
 
     }
 

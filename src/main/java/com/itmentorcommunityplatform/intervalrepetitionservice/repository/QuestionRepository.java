@@ -2,6 +2,7 @@ package com.itmentorcommunityplatform.intervalrepetitionservice.repository;
 
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.Question;
 import com.itmentorcommunityplatform.intervalrepetitionservice.projection.NextQuestion;
+import com.itmentorcommunityplatform.intervalrepetitionservice.projection.QuestionWithStateAndInterval;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
 
@@ -10,9 +11,20 @@ import java.util.Optional;
 
 public interface QuestionRepository extends CrudRepository<Question, Long> {
 
-    Optional<Question> findByTitle(String title);
-
-    List<Question> findAllByCategoryId(Long categoryId);
+    @Query("""
+        SELECT q.*,
+               CASE
+                   WHEN uqs.id IS NULL THEN 'NEW'
+                   WHEN uqs.interval < 21 THEN 'LEARNING'
+                   ELSE 'LEARNED'
+               END AS state,
+               GREATEST(0, TO_TIMESTAMP(uqs.next_review_at)::date - CURRENT_DATE) AS next_review
+        FROM questions q
+        LEFT JOIN user_question_schedules uqs
+            ON uqs.question_id = q.id AND uqs.user_id = :userId
+        WHERE q.category_id = :categoryId
+        """)
+    List<QuestionWithStateAndInterval> findAllByCategoryIdWithStateAndInterval(Long categoryId, Long userId);
 
     @Query("""
                 INSERT INTO questions (
