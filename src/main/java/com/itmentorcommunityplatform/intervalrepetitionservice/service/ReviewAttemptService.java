@@ -1,8 +1,13 @@
 package com.itmentorcommunityplatform.intervalrepetitionservice.service;
 
+import com.itmentorcommunityplatform.intervalrepetitionservice.dto.NextQuestionResponseDto;
 import com.itmentorcommunityplatform.intervalrepetitionservice.dto.ReviewAttemptDto;
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.ReviewAttempt;
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.UserQuestionSchedule;
+import com.itmentorcommunityplatform.intervalrepetitionservice.exception.ResourceNotFoundException;
+import com.itmentorcommunityplatform.intervalrepetitionservice.projection.Estimation;
+import com.itmentorcommunityplatform.intervalrepetitionservice.projection.NextQuestion;
+import com.itmentorcommunityplatform.intervalrepetitionservice.repository.QuestionRepository;
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.ReviewAttemptRepository;
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.UserQuestionScheduleRepository;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -21,12 +28,12 @@ public class ReviewAttemptService {
     private final ReviewAttemptRepository reviewAttemptRepository;
     private final UserQuestionScheduleRepository userQuestionScheduleRepository;
 
-    private final QuestionService questionService;
+    private final QuestionRepository questionRepository;
 
     @Transactional
     public void saveReviewAttempt(ReviewAttemptDto reviewAttempt, Long userId) {
 
-        questionService.checkIfExists(reviewAttempt.questionId());
+        questionRepository.findById(reviewAttempt.questionId()).orElseThrow(() -> new ResourceNotFoundException("Question with id " + reviewAttempt.questionId() + " not found!"));
 
         Optional<UserQuestionSchedule> scheduleOptional = userQuestionScheduleRepository.findUserQuestionScheduleByUserIdAndQuestionId(userId, reviewAttempt.questionId());
 
@@ -50,7 +57,7 @@ public class ReviewAttemptService {
      * repetition counter is reset to zero.</p>
      *
      * <p>The ease factor is recalculated according to the SM-2 algorithm,
-     * and the next repetition interval is calculated using the previous
+     * and the next repetition interval is calculated using the new
      * ease factor.</p>
      *
      * @param oldSchedule previous schedule of the question
@@ -62,7 +69,7 @@ public class ReviewAttemptService {
 
         int successfulRepetitions = quality >= 3 ? oldSchedule.getSuccessfulRepetitions() + 1 : 0;
         double easeFactor = calculateEasyFactor(oldSchedule.getEaseFactor(), quality);
-        int interval = calculateInterval(successfulRepetitions, oldSchedule.getEaseFactor());
+        int interval = calculateInterval(oldSchedule.getInterval(),successfulRepetitions, easeFactor);
         long nextReviewAt = Instant.now()
                 .plus(Duration.ofDays(interval))
                 .plusSeconds(ThreadLocalRandom.current().nextLong(3600))
@@ -90,6 +97,25 @@ public class ReviewAttemptService {
                 .newEaseFactor(newSchedule.getEaseFactor())
                 .answeredAt(newSchedule.getLastReviewAt())
                 .build();
+    }
+
+
+    public Map<Estimation, Integer> getIntervalsPrediction(NextQuestion nextQuestion){
+        Map<Estimation, Integer> intervalsPrediction = new HashMap<>();
+
+        for(Estimation estimation : Estimation.values()){
+
+            int repetitions = estimation.getQuality() >= 3 ? nextQuestion.successfulRepetitions() + 1 : 0;
+
+            double newEf = calculateEasyFactor(nextQuestion.ef(), estimation.getQuality());
+
+            Integer newInterval = calculateInterval(nextQuestion.interval(), repetitions, newEf);
+
+            intervalsPrediction.put(estimation, newInterval);
+
+        }
+
+        return intervalsPrediction;
     }
 
     /**
@@ -126,18 +152,17 @@ public class ReviewAttemptService {
      * interval is multiplied by the current ease factor and rounded
      * to the nearest whole number.</p>
      *
-     * <p>The ease factor passed to this method is the ease factor from
-     * the previous schedule state.</p>
+     * <p>The ease factor passed to this method is the new ease factor.</p>
      *
      * @param repetitionsCount number of successful repetitions
      * @param ef ease factor used to calculate the interval
      * @return repetition interval in days
      */
-    private int calculateInterval(int repetitionsCount, double ef) {
+    private int calculateInterval(int interval,int repetitionsCount, double ef) {
         return switch (repetitionsCount) {
             case 0, 1 -> 1;
             case 2 -> 6;
-            default -> (int) Math.round(calculateInterval(repetitionsCount - 1, ef) * ef);
+            default -> (int) Math.round(interval * ef);
         };
     }
 

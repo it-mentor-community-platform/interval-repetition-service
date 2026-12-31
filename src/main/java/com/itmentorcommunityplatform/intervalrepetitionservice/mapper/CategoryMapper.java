@@ -5,6 +5,7 @@ import com.itmentorcommunityplatform.intervalrepetitionservice.dto.CategoryWithQ
 import com.itmentorcommunityplatform.intervalrepetitionservice.dto.QuestionResponseDto;
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.Question;
 import com.itmentorcommunityplatform.intervalrepetitionservice.projection.CategoryWithStatistics;
+import com.itmentorcommunityplatform.intervalrepetitionservice.projection.QuestionWithStateAndInterval;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -19,6 +20,6 @@ public interface CategoryMapper {
 
 
     @Mapping(target = "specialization", source = "category.specializationName")
-    CategoryWithQuestionsResponseDto toCategoryWithQuestionsResponse(CategoryWithStatistics category, List<Question> questions);
+    CategoryWithQuestionsResponseDto toCategoryWithQuestionsResponse(CategoryWithStatistics category, List<QuestionWithStateAndInterval> questions);
 
 }

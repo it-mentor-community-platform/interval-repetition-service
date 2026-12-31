@@ -14,6 +14,7 @@ import com.itmentorcommunityplatform.intervalrepetitionservice.projection.Catego
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.CategoryRepository;
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.QuestionRepository;
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.UserCategorySelectionRepository;
+import com.itmentorcommunityplatform.intervalrepetitionservice.repository.UserQuestionScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.relational.core.conversion.DbActionExecutionException;
@@ -33,6 +34,7 @@ public class CategoryService {
 
     private final CategoryMapper categoryMapper;
     private final SelectedCategoryMapper selectedCategoryMapper;
+    private final UserQuestionScheduleRepository questionScheduleRepository;
 
 
     public List<CategoryResponseDto> getAllCategoriesBySpecialization(Long userId, Long specializationId) {
@@ -47,7 +49,7 @@ public class CategoryService {
 
         CategoryWithStatistics category = categoryRepository.findCategoryWithStatisticsById(categoryId, userId).orElseThrow(() -> new ResourceNotFoundException("Category with id " + categoryId + " not found!"));
 
-        return categoryMapper.toCategoryWithQuestionsResponse(category, questionRepository.findAllByCategoryId(categoryId));
+        return categoryMapper.toCategoryWithQuestionsResponse(category, questionRepository.findAllByCategoryIdWithStateAndInterval(categoryId, userId));
 
     }
 
@@ -101,6 +103,14 @@ public class CategoryService {
         checkIfCategoryExists(categoryId);
 
         selectionRepository.deleteByUserIdAndCategoryId(userId, categoryId);
+
+    }
+
+    public void resetCategoryProgress(Long userId, Long categoryId) {
+
+        checkIfCategoryExists(categoryId);
+
+        questionScheduleRepository.deleteUserQuestionScheduleByUserIdAndCategoryId(userId, categoryId);
 
     }
 

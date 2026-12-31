@@ -10,6 +10,14 @@ public record NextQuestion(
 
         String answer,
 
+        String interviewPrepWebsiteUrl,
+
+        Double ef,
+
+        Integer successfulRepetitions,
+
+        Integer interval,
+
         Integer questionsLeft
 
 ) {

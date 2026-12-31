@@ -14,6 +14,24 @@ public interface CategoryRepository extends ListCrudRepository<Category, Long> {
     Optional<Category> findByNameAndSpecializationId(String name, Long specializationId);
 
     @Query("""
+                INSERT INTO categories (
+                    specialization_id,
+                    name,
+                    interview_prep_website_url
+                )
+                VALUES (
+                    :#{#category.specializationId},
+                    :#{#category.name},
+                    :#{#category.interviewPrepWebsiteUrl}
+                )
+                ON CONFLICT (specialization_id, name)
+                DO UPDATE SET
+                    interview_prep_website_url = EXCLUDED.interview_prep_website_url
+                RETURNING *
+            """)
+    Category upsertImportedCategory(Category category);
+
+    @Query("""
                 SELECT
                     c.id AS id,
                     c.name AS name,
@@ -21,6 +39,7 @@ public interface CategoryRepository extends ListCrudRepository<Category, Long> {
                     ucs.category_id IS NOT NULL AS selected,
                     count(q.id) AS all_questions,
                     count(q.id) FILTER (WHERE uqs.question_id IS NULL) AS new_questions,
+                    count(q.id) FILTER (WHERE uqs.interval >= 21) AS learned_questions,
                     count(q.id) FILTER (WHERE uqs.next_review_at <= EXTRACT(EPOCH FROM now())) AS questions_ready_to_repeat
                 FROM categories c
                 LEFT JOIN user_category_selections ucs
@@ -44,9 +63,11 @@ public interface CategoryRepository extends ListCrudRepository<Category, Long> {
                     c.id AS id,
                     c.name AS name,
                     s.name AS specialization_name,
+                    c.interview_prep_website_url as interview_prep_website_url,
                     ucs.category_id IS NOT NULL AS selected,
                     count(q.id) AS all_questions,
                     count(q.id) FILTER (WHERE uqs.question_id IS NULL) AS new_questions,
+                    count(q.id) FILTER (WHERE uqs.interval >= 21) AS learned_questions,
                     count(q.id) FILTER (WHERE uqs.next_review_at <= EXTRACT(EPOCH FROM now())) AS questions_ready_to_repeat
                 FROM categories c
                 LEFT JOIN user_category_selections ucs
@@ -73,6 +94,7 @@ public interface CategoryRepository extends ListCrudRepository<Category, Long> {
                     ucs.category_id IS NOT NULL AS selected,
                     count(q.id) AS all_questions,
                     count(q.id) FILTER (WHERE uqs.question_id IS NULL) AS new_questions,
+                    count(q.id) FILTER (WHERE uqs.interval >= 21) AS learned_questions,
                     count(q.id) FILTER (WHERE uqs.next_review_at <= EXTRACT(EPOCH FROM now())) AS questions_ready_to_repeat
                 FROM categories c
                 LEFT JOIN user_category_selections ucs

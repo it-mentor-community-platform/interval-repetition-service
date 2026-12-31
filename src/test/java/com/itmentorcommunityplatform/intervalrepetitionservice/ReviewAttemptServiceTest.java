@@ -1,11 +1,12 @@
 package com.itmentorcommunityplatform.intervalrepetitionservice;
 
 import com.itmentorcommunityplatform.intervalrepetitionservice.dto.ReviewAttemptDto;
+import com.itmentorcommunityplatform.intervalrepetitionservice.entity.Question;
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.ReviewAttempt;
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.UserQuestionSchedule;
+import com.itmentorcommunityplatform.intervalrepetitionservice.repository.QuestionRepository;
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.ReviewAttemptRepository;
 import com.itmentorcommunityplatform.intervalrepetitionservice.repository.UserQuestionScheduleRepository;
-import com.itmentorcommunityplatform.intervalrepetitionservice.service.QuestionService;
 import com.itmentorcommunityplatform.intervalrepetitionservice.service.ReviewAttemptService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,8 +19,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -28,7 +30,7 @@ import static org.mockito.Mockito.when;
  * <ul>
  *     <li>creation of the first successful repetition;</li>
  *     <li>calculation of the second repetition interval;</li>
- *     <li>calculation of subsequent intervals using the previous ease factor;</li>
+ *     <li>calculation of subsequent intervals from the previous interval and the new ease factor;</li>
  *     <li>reset of successful repetitions after an unsuccessful answer;</li>
  *     <li>calculation of the new ease factor according to SM-2;</li>
  *     <li>enforcement of the minimum ease factor value of 1.3.</li>
@@ -44,7 +46,7 @@ class ReviewAttemptServiceTest {
     private UserQuestionScheduleRepository userQuestionScheduleRepository;
 
     @Mock
-    private QuestionService questionService;
+    private QuestionRepository questionRepository;
 
     @InjectMocks
     private ReviewAttemptService reviewAttemptService;
@@ -75,9 +77,8 @@ class ReviewAttemptServiceTest {
                 .interval(0)
                 .build();
 
-        doNothing()
-                .when(questionService)
-                .checkIfExists(questionId);
+        when(questionRepository.findById(questionId))
+                .thenReturn(Optional.of(mock(Question.class)));
     }
 
     @Test
@@ -145,9 +146,10 @@ class ReviewAttemptServiceTest {
     }
 
     @Test
-    void shouldCalculateIntervalUsingOldEaseFactor() {
+    void shouldCalculateIntervalUsingPreviousIntervalAndNewEaseFactor() {
         oldSchedule.setSuccessfulRepetitions(2);
         oldSchedule.setEaseFactor(2.5);
+        oldSchedule.setInterval(6);
 
         when(userQuestionScheduleRepository
                 .findUserQuestionScheduleByUserIdAndQuestionId(userId, questionId))
@@ -167,22 +169,59 @@ class ReviewAttemptServiceTest {
         UserQuestionSchedule result = captor.getValue();
 
         /*
-         * Старый EF = 2.5
-         * Новое количество успешных повторений = 3
+         * Предыдущий интервал = 6
+         * Новый EF после quality=5: 2.5 + 0.1 = 2.6
          *
-         * 6 * 2.5 = 15
-         *
-         * Новый EF после quality=5 будет 2.6,
-         * но для расчёта интервала используется старый EF = 2.5.
+         * round(6 * 2.6) = round(15.6) = 16
          */
         assertThat(result.getSuccessfulRepetitions()).isEqualTo(3);
-        assertThat(result.getEaseFactor()).isEqualTo(2.6);
-        assertThat(result.getInterval()).isEqualTo(15);
+        assertThat(result.getEaseFactor()).isCloseTo(2.6, within(1e-9));
+        assertThat(result.getInterval()).isEqualTo(16);
+    }
+
+    @Test
+    void shouldUseReducedEaseFactorForIntervalAfterDifficultAnswer() {
+        oldSchedule.setSuccessfulRepetitions(3);
+        oldSchedule.setEaseFactor(2.5);
+        oldSchedule.setInterval(15);
+
+        reviewAttempt = new ReviewAttemptDto(
+                questionId,
+                3
+        );
+
+        when(userQuestionScheduleRepository
+                .findUserQuestionScheduleByUserIdAndQuestionId(userId, questionId))
+                .thenReturn(Optional.of(oldSchedule));
+
+        when(userQuestionScheduleRepository.upsertUserQuestionSchedule(any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        reviewAttemptService.saveReviewAttempt(reviewAttempt, userId);
+
+        ArgumentCaptor<UserQuestionSchedule> captor =
+                ArgumentCaptor.forClass(UserQuestionSchedule.class);
+
+        verify(userQuestionScheduleRepository)
+                .upsertUserQuestionSchedule(captor.capture());
+
+        UserQuestionSchedule result = captor.getValue();
+
+        /*
+         * Новый EF после quality=3: 2.5 - 0.14 = 2.36
+         *
+         * round(15 * 2.36) = round(35.4) = 35
+         * Со старым EF получилось бы 38.
+         */
+        assertThat(result.getSuccessfulRepetitions()).isEqualTo(4);
+        assertThat(result.getEaseFactor()).isCloseTo(2.36, within(1e-9));
+        assertThat(result.getInterval()).isEqualTo(35);
     }
 
     @Test
     void shouldResetSuccessfulRepetitionsAfterFailedAnswer() {
         oldSchedule.setSuccessfulRepetitions(5);
+        oldSchedule.setInterval(30);
 
         reviewAttempt = new ReviewAttemptDto(
                 questionId,
@@ -208,6 +247,7 @@ class ReviewAttemptServiceTest {
 
         assertThat(result.getSuccessfulRepetitions()).isZero();
         assertThat(result.getInterval()).isEqualTo(1);
+        assertThat(result.getEaseFactor()).isCloseTo(2.18, within(1e-9));
     }
 
     @Test
@@ -242,7 +282,7 @@ class ReviewAttemptServiceTest {
          * = 2.5 + (0.1 - 0.1)
          * = 2.5
          */
-        assertThat(result.getEaseFactor()).isEqualTo(2.5);
+        assertThat(result.getEaseFactor()).isCloseTo(2.5, within(1e-9));
     }
 
     @Test
@@ -273,8 +313,5 @@ class ReviewAttemptServiceTest {
 
         assertThat(result.getEaseFactor()).isEqualTo(1.3);
     }
-
-
-
 
 }

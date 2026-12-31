@@ -1,5 +1,6 @@
 package com.itmentorcommunityplatform.intervalrepetitionservice.entity;
 
+import com.itmentorcommunityplatform.intervalrepetitionservice.projection.QuestionState;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,12 +26,15 @@ public class Question {
 
     private String answer;
 
+    private String interviewPrepWebsiteUrl;
+
     private boolean enabled;
 
-    public Question(Long categoryId, String title, String answer, boolean enabled) {
+    public Question(Long categoryId, String title, String answer, boolean enabled, String interviewPrepWebsiteUrl) {
         this.categoryId = categoryId;
         this.title = title;
         this.answer = answer;
         this.enabled = enabled;
+        this.interviewPrepWebsiteUrl = interviewPrepWebsiteUrl;
     }
 }

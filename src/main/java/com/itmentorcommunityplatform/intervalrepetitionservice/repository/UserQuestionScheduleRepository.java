@@ -1,8 +1,11 @@
 package com.itmentorcommunityplatform.intervalrepetitionservice.repository;
 
 import com.itmentorcommunityplatform.intervalrepetitionservice.entity.UserQuestionSchedule;
+import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -46,5 +49,21 @@ public interface UserQuestionScheduleRepository extends CrudRepository<UserQuest
                          last_review_at;
          """)
     UserQuestionSchedule upsertUserQuestionSchedule(UserQuestionSchedule userQuestionSchedule);
+
+    @Modifying
+    @Transactional
+    @Query(value = """
+        DELETE FROM user_question_schedules
+        WHERE user_id = :userId
+          AND question_id IN (
+              SELECT id
+              FROM questions
+              WHERE category_id = :categoryId
+          )
+        """)
+    void deleteUserQuestionScheduleByUserIdAndCategoryId(
+            @Param("userId") Long userId,
+            @Param("categoryId") Long categoryId
+    );
 
 }
